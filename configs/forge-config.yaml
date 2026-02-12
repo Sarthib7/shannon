@@ -5,15 +5,15 @@
 # Controls the Skill Forge optimization loop: profiling, analysis thresholds,
 # A/B testing, and version management.
 #
+# All data is held in memory — no database files, no disk persistence.
+# The forge runs once when called, uses profiler data from the current process,
+# and returns a report. Next process restart = fresh slate.
+#
 # Place in configs/forge-config.yaml (project) or ~/.shannon/forge-config.yaml (global).
 
 forge:
   # Master switch — set to false to disable all forge profiling/optimization
   enabled: true
-
-  # Path to the forge database (JSON-backed store)
-  # Stores execution_log, skill_stats, and skill_versions
-  db_path: ~/.shannon/forge.db
 
   # Approval mode:
   #   false (v1) = manual: forge returns recommendations, human confirms
@@ -53,11 +53,8 @@ forge:
     confidence_level: 0.95
 
   # ---------------------------------------------------------------------------
-  # Version management
+  # Version management (in-memory, no disk persistence)
   # ---------------------------------------------------------------------------
   versioning:
-    # Maximum versions to keep per skill (oldest non-active are pruned)
+    # Maximum versions to keep per skill in memory
     max_versions_per_skill: 10
-
-    # Directory where versioned skill files are stored
-    versions_dir: ~/.shannon/forge/versions/

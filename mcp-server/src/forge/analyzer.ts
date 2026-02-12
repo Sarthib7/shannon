@@ -19,13 +19,12 @@
  * - Degrading trend over last N runs
  */
 
-import { getForgeDb } from './db.js';
+import { getForgeStore } from './db.js';
 import type {
   OptimizationCandidate,
   SkillStats,
   ForgeConfig,
   Priority,
-  OptimizationReason,
 } from './types.js';
 
 // ---------------------------------------------------------------------------
@@ -73,10 +72,10 @@ function thresholdsFromConfig(config?: Partial<ForgeConfig>): AnalyzerThresholds
 export function analyzeSkills(
   config?: Partial<ForgeConfig>
 ): OptimizationCandidate[] {
-  const db = getForgeDb(config);
-  db.refreshSkillStats();
+  const store = getForgeStore();
+  store.refreshSkillStats();
 
-  const allStats = db.getAllSkillStats();
+  const allStats = store.getAllSkillStats();
   const thresholds = thresholdsFromConfig(config);
   const candidates: OptimizationCandidate[] = [];
 

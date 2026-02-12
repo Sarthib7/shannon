@@ -18,7 +18,7 @@
  * adds caching, short-circuits where possible.
  */
 
-import { getForgeDb } from './db.js';
+import { getForgeStore } from './db.js';
 import type {
   OptimizationRequest,
   OptimizationResult,
@@ -100,8 +100,8 @@ Rewrite the above to be more efficient. Remember: outputs must remain semantical
 export function generateOptimization(
   request: OptimizationRequest
 ): OptimizationResult {
-  const db = getForgeDb();
-  const versions = db.getVersions(request.skillId);
+  const store = getForgeStore();
+  const versions = store.getVersions(request.skillId);
   const nextVersionNum = versions.length + 1;
   const versionId = `v${nextVersionNum}`;
 

@@ -13,12 +13,12 @@
  * 1. profileTool() — wraps MCP tool handlers with timing + logging
  * 2. logAgentPhaseExecution() — called at agent completion to record phase metrics
  *
- * All data is written to forge.db via the ForgeDatabase layer.
+ * All data is held in memory via the ForgeStore singleton.
  */
 
 import { performance } from 'node:perf_hooks';
 import { createHash } from 'node:crypto';
-import { getForgeDb } from './db.js';
+import { getForgeStore } from './db.js';
 import type {
   ExecutionLogEntry,
   SkillType,
@@ -126,7 +126,7 @@ export function profileTool<T>(
       };
 
       try {
-        getForgeDb().insertExecution(entry);
+        getForgeStore().insertExecution(entry);
       } catch {
         // Profiling should never break the tool — fail silently
       }
@@ -164,7 +164,7 @@ export interface AgentPhaseInput {
 }
 
 /**
- * Record an agent phase execution in forge.db.
+ * Record an agent phase execution in the in-memory store.
  * Called at agent completion from the activity layer.
  */
 export function logAgentPhaseExecution(input: AgentPhaseInput): void {
@@ -203,7 +203,7 @@ export function logAgentPhaseExecution(input: AgentPhaseInput): void {
   };
 
   try {
-    getForgeDb().insertExecution(entry);
+    getForgeStore().insertExecution(entry);
   } catch {
     // Profiling should never break the workflow — fail silently
   }

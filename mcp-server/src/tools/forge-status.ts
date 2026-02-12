@@ -48,7 +48,6 @@ export async function forgeStatus(args: ForgeStatusInput): Promise<ToolResult> {
       return createToolResult({
         status: 'success',
         message: `Forge status for skill "${args.skill_id}".`,
-        dbPath: report.dbPath,
         totalExecutions: report.totalExecutions,
         skillStats: filteredStats,
         candidates: filteredCandidates,

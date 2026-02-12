@@ -50,7 +50,7 @@ export { forgeStatusTool } from './tools/forge-status.js';
 
 // Export forge modules for direct integration
 export * from './forge/types.js';
-export { getForgeDb, ForgeDatabase } from './forge/db.js';
+export { getForgeStore, ForgeStore } from './forge/db.js';
 export { profileTool, logAgentPhaseExecution, ToolCallTracker, setForgeSessionId, setForgeAgentName } from './forge/profiler.js';
 export { analyzeSkills, getAnalysisSummary } from './forge/analyzer.js';
 export { generateOptimization, createOptimizationRequest, buildSubagentPrompt } from './forge/optimizer.js';

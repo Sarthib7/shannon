@@ -23,7 +23,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { getForgeStore } from './db.js';
+import { getForgeDb } from './db.js';
 import { analyzeSkills, getAnalysisSummary } from './analyzer.js';
 import {
   generateOptimization,
@@ -45,6 +45,7 @@ import type {
 
 const DEFAULT_CONFIG: ForgeConfig = {
   enabled: true,
+  db_path: '~/.shannon/forge.db',
   auto_promote: false,
   thresholds: {
     slow_tool_ms: 2000,
@@ -60,6 +61,7 @@ const DEFAULT_CONFIG: ForgeConfig = {
   },
   versioning: {
     max_versions_per_skill: 10,
+    versions_dir: '~/.shannon/forge/versions/',
   },
 };
 
@@ -67,6 +69,7 @@ export function mergeConfig(partial?: Partial<ForgeConfig>): ForgeConfig {
   if (!partial) return DEFAULT_CONFIG;
   return {
     enabled: partial.enabled ?? DEFAULT_CONFIG.enabled,
+    db_path: partial.db_path ?? DEFAULT_CONFIG.db_path,
     auto_promote: partial.auto_promote ?? DEFAULT_CONFIG.auto_promote,
     thresholds: { ...DEFAULT_CONFIG.thresholds, ...partial.thresholds },
     ab_test: { ...DEFAULT_CONFIG.ab_test, ...partial.ab_test },
@@ -158,10 +161,10 @@ export function runForgeCycle(
   config?: Partial<ForgeConfig>
 ): ForgeCycleReport {
   const mergedConfig = mergeConfig(config);
-  const store = getForgeStore();
+  const db = getForgeDb(mergedConfig);
 
   // Step 1: PROFILE — refresh aggregated stats
-  store.refreshSkillStats();
+  db.refreshSkillStats();
 
   // Step 2: ANALYZE — flag candidates
   const candidates = analyzeSkills(mergedConfig);
@@ -175,7 +178,7 @@ export function runForgeCycle(
 
   // Step 3-6: For each candidate: GENERATE → VALIDATE → PROMOTE/REJECT → VERSION
   for (const candidate of candidates) {
-    const stats = store.getSkillStats(candidate.skillId);
+    const stats = db.getSkillStats(candidate.skillId);
     if (!stats) continue;
 
     // Resolve skill content
@@ -271,6 +274,7 @@ export function runForgeCycle(
 // ---------------------------------------------------------------------------
 
 export interface ForgeStatusReport {
+  dbPath: string;
   totalExecutions: number;
   skillStats: SkillStats[];
   candidates: OptimizationCandidate[];
@@ -284,19 +288,19 @@ export interface ForgeStatusReport {
 export function getForgeStatus(
   config?: Partial<ForgeConfig>
 ): ForgeStatusReport {
-  const store = getForgeStore();
-  store.refreshSkillStats();
+  const db = getForgeDb(config);
+  db.refreshSkillStats();
 
-  const allStats = store.getAllSkillStats();
+  const allStats = db.getAllSkillStats();
   const candidates = analyzeSkills(config);
   const summary = getAnalysisSummary(candidates);
-  const allExecutions = store.getAllExecutions(10000);
+  const allExecutions = db.getAllExecutions(10000);
 
   // Gather version info per skill
   const versions: Record<string, { total: number; active: string | null }> = {};
   for (const stats of allStats) {
-    const skillVersions = store.getVersions(stats.skill_id);
-    const active = store.getActiveVersion(stats.skill_id);
+    const skillVersions = db.getVersions(stats.skill_id);
+    const active = db.getActiveVersion(stats.skill_id);
     versions[stats.skill_id] = {
       total: skillVersions.length,
       active: active?.version_id ?? null,
@@ -304,6 +308,7 @@ export function getForgeStatus(
   }
 
   return {
+    dbPath: db.getStorePath(),
     totalExecutions: allExecutions.length,
     skillStats: allStats,
     candidates,

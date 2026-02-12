@@ -17,7 +17,7 @@
  * MVP: manual validation (single comparison). Auto A/B with multiple runs is v2.
  */
 
-import { getForgeStore } from './db.js';
+import { getForgeDb } from './db.js';
 import type {
   ABTestResult,
   AggregateMetrics,
@@ -150,11 +150,11 @@ export function runABTest(
   candidateOutput: string,
   config?: Partial<ForgeConfig>
 ): ABTestResult {
-  const store = getForgeStore();
+  const db = getForgeDb(config);
   const improvementThreshold = config?.thresholds?.improvement_threshold ?? 0.20;
 
   // Gather metrics from execution_log for each version
-  const allExecutions = store.getExecutionsBySkill(skillId);
+  const allExecutions = db.getExecutionsBySkill(skillId);
   const origExecutions = allExecutions.filter((e) => e.version_id === originalVersionId);
   const candExecutions = allExecutions.filter((e) => e.version_id === candidateVersionId);
 

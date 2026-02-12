@@ -90,6 +90,7 @@ export interface ForgeOptimizeResponse {
 export interface ForgeStatusResponse {
   status: 'success';
   message: string;
+  dbPath: string;
   totalExecutions: number;
   skillStats: Array<{
     skill_id: string;

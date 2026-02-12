@@ -191,6 +191,7 @@ export interface SkillVersion {
 
 export interface ForgeConfig {
   enabled: boolean;
+  db_path: string;
   auto_promote: boolean;
   thresholds: {
     slow_tool_ms: number;
@@ -206,6 +207,7 @@ export interface ForgeConfig {
   };
   versioning: {
     max_versions_per_skill: number;
+    versions_dir: string;
   };
 }
 
